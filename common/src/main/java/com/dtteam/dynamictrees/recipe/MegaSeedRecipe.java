@@ -12,6 +12,8 @@ import net.minecraft.world.item.crafting.CustomRecipe;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraft.world.level.Level;
 
+import java.util.stream.Stream;
+
 public class MegaSeedRecipe extends CustomRecipe {
 
     public static final MegaSeedRecipe INSTANCE = new MegaSeedRecipe();
@@ -22,7 +24,7 @@ public class MegaSeedRecipe extends CustomRecipe {
         if(DTConfigs.COMMON.generateMegaSeedRecipe.get() && atLeastHasSeed(craftingInput)){
             for(Species species : Species.REGISTRY) {
                 if(recipeMatchCondition(craftingInput, species)) {
-                    return craftingInput.items().size() == 4;
+                    return nonEmptyStacksStream(craftingInput).count() == 4;
                 }
             }
         }
@@ -50,7 +52,11 @@ public class MegaSeedRecipe extends CustomRecipe {
     }
 
     private static boolean allItemsMatchSeed(CraftingInput craftingInput, Species species) {
-        return craftingInput.items().stream().allMatch(stack -> stack.is(species.getSeed().get()));
+        return nonEmptyStacksStream(craftingInput).allMatch(stack -> stack.is(species.getSeed().get()));
+    }
+
+    private static Stream<ItemStack> nonEmptyStacksStream(CraftingInput craftingInput) {
+        return craftingInput.items().stream().filter(stack -> !stack.isEmpty());
     }
 
     @Override
