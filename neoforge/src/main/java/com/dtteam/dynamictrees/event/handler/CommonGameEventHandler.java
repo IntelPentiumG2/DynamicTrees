@@ -11,6 +11,7 @@ import com.dtteam.dynamictrees.recipe.DendroPotionRecipeHandler;
 import com.dtteam.dynamictrees.systems.FutureBreak;
 import com.dtteam.dynamictrees.systems.season.SeasonCompatibilityHandler;
 import com.dtteam.dynamictrees.systems.season.SeasonHelper;
+import com.dtteam.dynamictrees.tree.NewChunkLeafSettler;
 import com.dtteam.dynamictrees.tree.OrphanValidator;
 import com.dtteam.dynamictrees.treepack.Resources;
 import com.dtteam.dynamictrees.worldgen.BiomeDatabases;
@@ -44,6 +45,7 @@ public class CommonGameEventHandler {
     public static void onPreLevelTick(LevelTickEvent.Pre event) {
         if (!event.getLevel().isClientSide()) {
             FutureBreak.process(event.getLevel());
+            NewChunkLeafSettler.process(event.getLevel());
             OrphanValidator.process(event.getLevel());
         }
         SeasonHelper.updateTick(event.getLevel(), event.getLevel().getDefaultClockTime());
@@ -58,6 +60,10 @@ public class CommonGameEventHandler {
     public static void onChunkLoad(ChunkEvent.Load event) {
         if (!(event.getLevel() instanceof ServerLevel serverLevel)) {
             return;
+        }
+
+        if (event.isNewChunk()) {
+            NewChunkLeafSettler.enqueue(serverLevel, event.getChunk().getPos());
         }
 
         final OrphanValidator.Mode mode = OrphanValidator.mode();
@@ -85,6 +91,7 @@ public class CommonGameEventHandler {
         final LevelAccessor level = event.getLevel();
         if (!level.isClientSide()) {
             DynamicTreeFeature.DISC_PROVIDER.unloadWorld((ServerLevel) level);//clears the circles
+            NewChunkLeafSettler.unload((ServerLevel) level);
             OrphanValidator.unload((ServerLevel) level);//drops any chunks still queued for the orphan sweep
         }
     }
