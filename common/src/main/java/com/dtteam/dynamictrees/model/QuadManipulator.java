@@ -1,6 +1,8 @@
 package com.dtteam.dynamictrees.model;
 
+import com.dtteam.dynamictrees.block.branch.BranchBlock;
 import com.dtteam.dynamictrees.tree.TreeHelper;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
@@ -22,6 +24,32 @@ import java.util.*;
 public class QuadManipulator {
 
     public static final Direction[] everyFace = {Direction.DOWN, Direction.UP, Direction.NORTH, Direction.SOUTH, Direction.WEST, Direction.EAST, null};
+
+    private static volatile Map<BlockState, BlockStateModel> branchModels = Map.of();
+
+    /**
+     * Remembers the branch models as they were baked. Mods such as Continuity put their own model around them
+     * later, and that one does not pass on the connection data, so a falling tree would have no branches.
+     */
+    public static void rememberBranchModels(Map<BlockState, BlockStateModel> baked) {
+        final Map<BlockState, BlockStateModel> models = new IdentityHashMap<>();
+        baked.forEach((state, model) -> {
+            if (needsBranchData(model) || (model instanceof MultiPartModel && state.getBlock() instanceof BranchBlock)) {
+                models.put(state, model);
+            }
+        });
+        branchModels = models;
+    }
+
+    private static boolean needsBranchData(BlockStateModel model) {
+        return model instanceof BlockStateModelWithRadius || model instanceof BlockStateModelWithConnectionData;
+    }
+
+    /** The model of the state, without what other mods have put around a branch model. */
+    public static BlockStateModel getModel(BlockStateModelSet modelSet, BlockState state) {
+        final BlockStateModel model = modelSet.get(state);
+        return needsBranchData(model) ? model : branchModels.getOrDefault(state, model);
+    }
 
     public static List<BakedQuad> getQuads(BlockStateModel modelIn, BlockState stateIn, Vec3 offset, RandomSource rand, @Nullable ModelConnections modelData) {
         if (modelIn instanceof MultiPartModel mpModel){

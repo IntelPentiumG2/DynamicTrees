@@ -6,6 +6,7 @@ import com.dtteam.dynamictrees.block.soil.SoilProperties;
 import com.dtteam.dynamictrees.client.TextureHelper;
 import com.dtteam.dynamictrees.client.ThickBranchRingsSource;
 import com.dtteam.dynamictrees.client.TintSources.*;
+import com.dtteam.dynamictrees.model.QuadManipulator;
 import com.dtteam.dynamictrees.model.blockstate.*;
 import com.dtteam.dynamictrees.model.entity.render.FallingTreeRenderer;
 import com.dtteam.dynamictrees.model.entity.render.LingeringEffectorRenderer;
@@ -27,9 +28,11 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterBlockStateModels;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterSpriteSourcesEvent;
@@ -193,6 +196,12 @@ public class ClientModEventHandler {
 //        event.register(LARGE_PALM_FRONDS, new PalmLeavesModelLoader(0));
 //        event.register(MEDIUM_PALM_FRONDS, new PalmLeavesModelLoader(1));
 //        event.register(SMALL_PALM_FRONDS, new PalmLeavesModelLoader(2));
+    }
+
+    /** First in line, before other mods wrap the baked models. */
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void rememberBranchModels(ModelEvent.ModifyBakingResult event) {
+        QuadManipulator.rememberBranchModels(event.getBakingResult().blockStateModels());
     }
 
     @SubscribeEvent
