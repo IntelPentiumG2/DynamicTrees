@@ -1,5 +1,6 @@
 package com.dtteam.dynamictrees.model.blockstate;
 
+import com.dtteam.dynamictrees.model.QuadManipulator;
 import com.dtteam.dynamictrees.block.branch.BranchBlock;
 import com.dtteam.dynamictrees.block.branch.ThickBranchBlock;
 import com.dtteam.dynamictrees.block.branch.TrunkShellBlock;
@@ -89,8 +90,8 @@ public record TrunkShellBlockStateModel(Material.Baked particleMaterial) impleme
         if (radius <= BranchBlock.MAX_RADIUS) {
             return null; // Not wide enough to reach out of its own block.
         }
-        BlockStateModel museModel = Minecraft.getInstance().getModelManager()
-                .getBlockStateModelSet().get(muse.state());
+        BlockStateModel museModel = QuadManipulator.getModel(
+                Minecraft.getInstance().getModelManager().getBlockStateModelSet(), muse.state());
         if (!(museModel instanceof ThickBranchBlockStateModel thick)) {
             return null;
         }
